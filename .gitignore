@@ -1,0 +1,39 @@
+# Dependencies
+research-automation-env/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+dashboard.log
+
+# Temporary files
+/tmp/
+*.tmp
+*.temp
+
+# Archives
+*.tar.gz
+*.zip
+
+# Don't include large project files
+Claude-Chat-History/
+notionSnapshot/
+paperpile-notion/
+AtMyNotion-Extension/

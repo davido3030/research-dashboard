@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧠 Research Command Center - Enhanced</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .dashboard-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            grid-template-rows: auto auto auto;
+            gap: 20px;
+        }
+
+        .dashboard-header {
+            grid-column: 1 / -1;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-title h1 {
+            font-size: 2.5em;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .status-indicators {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 15px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.9em;
+            background: rgba(52, 211, 153, 0.2);
+            color: #047857;
+            border: 2px solid #34d399;
+        }
+
+        .section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .section-title {
+            font-size: 1.5em;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .submit-btn.secondary {
+            background: linear-gradient(135deg, #34d399, #10b981);
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .quick-btn {
+            padding: 8px 16px;
+            border: 2px solid #667eea;
+            background: transparent;
+            color: #667eea;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .quick-btn:hover, .quick-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            z-index: 1000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+
+        .notification.success {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+        .notification.error {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: #f1f5f9;
+            border: none;
+            border-radius: 10px 10px 0 0;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .file-drop-zone {
+            border: 2px dashed #cbd5e1;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .file-drop-zone:hover, .file-drop-zone.dragover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .bookmarklet-section {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .bookmarklet-link {
+            display: inline-block;
+            background: #1f2937;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-family: monospace;
+            font-size: 0.9em;
+            margin: 10px 0;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: rgba(248, 250, 252, 0.8);
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+
+        .activity-details h4 {
+            font-size: 1em;
+            color: #1e293b;
+            margin-bottom: 5px;
+        }
+
+        .activity-details p {
+            font-size: 0.85em;
+            color: #64748b;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-container {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .quick-actions {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <div class="dashboard-header">
+            <div class="header-content">
+                <div class="header-title">
+                    <h1>🧠 Research Command Center</h1>
+                    <p style="margin-top: 10px; color: #64748b;">Enhanced with smart capture & auto-categorization</p>
+                </div>
+                <div class="status-indicators">
+                    <div class="status-indicator" id="notion-status">
+                        <span>🔗</span>
+                        <span>Notion Connected</span>
+                    </div>
+                    <div class="status-indicator" id="last-update">
+                        <span>🕒</span>
+                        <span>Live Data</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Section -->
+        <div class="section">
+            <div class="section-title">
+                📊 Dashboard Stats
+            </div>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-number" id="active-tasks">-</div>
+                    <div class="stat-label">Active Tasks</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="research-items">-</div>
+                    <div class="stat-label">Research Items</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="projects-count">-</div>
+                    <div class="stat-label">Projects</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="completion-rate">-%</div>
+                    <div class="stat-label">Completion Rate</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Enhanced Capture Section -->
+        <div class="section">
+            <div class="section-title">
+                🚀 Smart Capture Hub
+            </div>
+
+            <!-- Bookmarklet Setup -->
+            <div class="bookmarklet-section">
+                <h3 style="margin-bottom: 10px;">📌 One-Click Web Capture</h3>
+                <p style="margin-bottom: 15px; color: #64748b;">Drag this bookmarklet to your bookmarks bar to capture any webpage instantly:</p>
+                <a href="#" id="bookmarklet-link" class="bookmarklet-link">📎 Capture to Notion</a>
+                <p style="margin-top: 10px; font-size: 0.9em; color: #64748b;">
+                    Click on any webpage to instantly save links, articles, and research papers with smart categorization!
+                </p>
+            </div>
+
+            <!-- Capture Tabs -->
+            <div class="tabs">
+                <button class="tab active" onclick="showTab('url')">🌐 URL Capture</button>
+                <button class="tab" onclick="showTab('quick')">⚡ Quick Add</button>
+                <button class="tab" onclick="showTab('file')">📁 File Upload</button>
+            </div>
+
+            <!-- URL Capture Tab -->
+            <div class="tab-content active" id="url-tab">
+                <form id="url-capture-form">
+                    <div class="form-group">
+                        <label class="form-label" for="capture-url">Website URL</label>
+                        <input type="url" class="form-input" id="capture-url" placeholder="https://example.com/article" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="url-title">Custom Title (optional)</label>
+                        <input type="text" class="form-input" id="url-title" placeholder="Auto-detected from webpage">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="url-notes">Notes</label>
+                        <textarea class="form-textarea" id="url-notes" placeholder="Additional notes or selected text..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="url-priority">Priority</label>
+                        <select class="form-select" id="url-priority">
+                            <option value="Low">Low</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="High">High</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn">
+                        🔗 Smart Capture URL
+                    </button>
+                </form>
+            </div>
+
+            <!-- Quick Add Tab -->
+            <div class="tab-content" id="quick-tab">
+                <div class="quick-actions">
+                    <button class="quick-btn active" onclick="setFormType('task')">📋 Task</button>
+                    <button class="quick-btn" onclick="setFormType('research')">🔬 Research</button>
+                    <button class="quick-btn" onclick="setFormType('project')">🚀 Project</button>
+                    <button class="quick-btn" onclick="setFormType('note')">💡 Note</button>
+                </div>
+
+                <form id="quick-capture-form">
+                    <div class="form-group">
+                        <label class="form-label" for="quick-title">Title</label>
+                        <input type="text" class="form-input" id="quick-title" placeholder="Enter title..." required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="quick-content">Content</label>
+                        <textarea class="form-textarea" id="quick-content" placeholder="Enter content..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="quick-priority">Priority</label>
+                        <select class="form-select" id="quick-priority">
+                            <option value="Low">Low</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="High">High</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn" id="quick-submit-btn">
+                        ➕ Add to Notion
+                    </button>
+                </form>
+            </div>
+
+            <!-- File Upload Tab -->
+            <div class="tab-content" id="file-tab">
+                <div class="file-drop-zone" id="file-drop-zone">
+                    <div style="font-size: 3em; margin-bottom: 10px;">📁</div>
+                    <h3>Drop files here or click to browse</h3>
+                    <p style="color: #64748b; margin-top: 10px;">Supports PDFs, images, documents (max 50MB)</p>
+                    <input type="file" id="file-input" style="display: none;" multiple>
+                </div>
+                
+                <div id="file-progress" style="margin-top: 20px; display: none;">
+                    <div style="background: #e2e8f0; border-radius: 10px; overflow: hidden;">
+                        <div id="progress-bar" style="background: #667eea; height: 20px; width: 0%; transition: width 0.3s ease;"></div>
+                    </div>
+                    <p id="progress-text" style="margin-top: 10px; text-align: center;"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Activity Section -->
+        <div class="section">
+            <div class="section-title">
+                📈 Recent Activity
+            </div>
+            <div id="activity-list">
+                <p style="text-align: center; color: #64748b; padding: 20px;">Loading recent activity...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification"></div>
+
+    <script>
+        let currentFormType = 'task';
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadStats();
+            loadActivity();
+            setupBookmarklet();
+            setupFileUpload();
+            
+            // Auto-refresh
+            setInterval(() => {
+                loadStats();
+                loadActivity();
+            }, 30000);
+        });
+
+        // Setup bookmarklet
+        async function setupBookmarklet() {
+            try {
+                const response = await fetch('/api/bookmarklet');
+                const data = await response.json();
+                document.getElementById('bookmarklet-link').href = data.bookmarklet;
+            } catch (error) {
+                console.error('Error setting up bookmarklet:', error);
+            }
+        }
+
+        // Tab switching
+        function showTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName + '-tab').classList.add('active');
+        }
+
+        // Form type switching
+        function setFormType(type) {
+            currentFormType = type;
+            
+            document.querySelectorAll('.quick-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            const titleInput = document.getElementById('quick-title');
+            const contentInput = document.getElementById('quick-content');
+            const submitBtn = document.getElementById('quick-submit-btn');
+            
+            const placeholders = {
+                task: { title: 'Task description...', content: 'Additional notes...', button: '📋 Add Task' },
+                research: { title: 'Research topic...', content: 'Research details...', button: '🔬 Add Research' },
+                project: { title: 'Project name...', content: 'Project description...', button: '🚀 Add Project' },
+                note: { title: 'Note title...', content: 'Note content...', button: '💡 Add Note' }
+            };
+            
+            titleInput.placeholder = placeholders[type].title;
+            contentInput.placeholder = placeholders[type].content;
+            submitBtn.innerHTML = placeholders[type].button;
+        }
+
+        // Show notification
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Load stats
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/stats');
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('active-tasks').textContent = data.data.active_tasks || 0;
+                    document.getElementById('research-items').textContent = data.data.research_items || 0;
+                    document.getElementById('projects-count').textContent = data.data.projects_count || 0;
+                    document.getElementById('completion-rate').textContent = (data.data.completion_rate || 0) + '%';
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        // Load activity
+        async function loadActivity() {
+            try {
+                const response = await fetch('/api/activity');
+                const data = await response.json();
+                
+                const activityList = document.getElementById('activity-list');
+                
+                if (data.success && data.data.length > 0) {
+                    activityList.innerHTML = data.data.map(item => `
+                        <div class="activity-item">
+                            <div class="activity-icon">
+                                ${getTypeIcon(item.type)}
+                            </div>
+                            <div class="activity-details">
+                                <h4>${item.title}</h4>
+                                <p>${item.meta}</p>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    activityList.innerHTML = '<p style="text-align: center; color: #64748b; padding: 20px;">No recent activity</p>';
+                }
+            } catch (error) {
+                console.error('Error loading activity:', error);
+            }
+        }
+
+        // Get type icon
+        function getTypeIcon(type) {
+            const icons = {
+                task: '📋', research: '🔬', project: '🚀', note: '💡', file: '📁'
+            };
+            return icons[type] || '📄';
+        }
+
+        // URL Capture form
+        document.getElementById('url-capture-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const url = document.getElementById('capture-url').value.trim();
+            const title = document.getElementById('url-title').value.trim();
+            const notes = document.getElementById('url-notes').value.trim();
+            const priority = document.getElementById('url-priority').value;
+            const submitBtn = e.target.querySelector('button');
+            
+            if (!url) return;
+            
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '🔍 Analyzing URL...';
+            
+            try {
+                const response = await fetch('/api/capture-url', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url, title, notes, priority })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showNotification(`${result.message} (Category: ${result.metadata.category})`, 'success');
+                    document.getElementById('url-capture-form').reset();
+                    loadStats();
+                    loadActivity();
+                } else {
+                    showNotification('Error: ' + result.error, 'error');
+                }
+            } catch (error) {
+                showNotification('Failed to capture URL', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '🔗 Smart Capture URL';
+            }
+        });
+
+        // Quick capture form
+        document.getElementById('quick-capture-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const title = document.getElementById('quick-title').value.trim();
+            const content = document.getElementById('quick-content').value.trim();
+            const priority = document.getElementById('quick-priority').value;
+            const submitBtn = document.getElementById('quick-submit-btn');
+            
+            if (!title) return;
+            
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '⏳ Saving...';
+            
+            try {
+                const response = await fetch('/api/capture', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ type: currentFormType, title, content, priority })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showNotification(result.message, 'success');
+                    document.getElementById('quick-capture-form').reset();
+                    loadStats();
+                    loadActivity();
+                } else {
+                    showNotification('Error: ' + result.error, 'error');
+                }
+            } catch (error) {
+                showNotification('Failed to save to Notion', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                setFormType(currentFormType);
+            }
+        });
+
+        // File upload setup
+        function setupFileUpload() {
+            const dropZone = document.getElementById('file-drop-zone');
+            const fileInput = document.getElementById('file-input');
+            
+            dropZone.addEventListener('click', () => fileInput.click());
+            
+            dropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropZone.classList.add('dragover');
+            });
+            
+            dropZone.addEventListener('dragleave', () => {
+                dropZone.classList.remove('dragover');
+            });
+            
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('dragover');
+                handleFiles(e.dataTransfer.files);
+            });
+            
+            fileInput.addEventListener('change', (e) => {
+                handleFiles(e.target.files);
+            });
+        }
+
+        function handleFiles(files) {
+            if (files.length === 0) return;
+            
+            showNotification('📁 File upload feature coming soon! For now, use URL capture for online files.', 'success');
+        }
+    </script>
+</body>
+</html>
