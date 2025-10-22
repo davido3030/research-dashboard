@@ -163,6 +163,11 @@ def serve_dashboard():
     """Serve the enhanced dashboard HTML"""
     return send_from_directory('.', 'enhanced_capture_dashboard.html')
 
+@app.route('/playground')
+def serve_playground():
+    """Serve the Claude Code playground"""
+    return send_from_directory('.', 'claude_playground.html')
+
 @app.route('/api/capture-url', methods=['POST'])
 def api_capture_url():
     """Capture URL with metadata extraction"""
@@ -562,6 +567,341 @@ def health_check():
         'services': {
             'notion': 'connected' if notion else 'disconnected'
         }
+    })
+
+@app.route('/api/claude-demo/<demo_type>')
+def claude_demo(demo_type):
+    """Interactive Claude Code demos"""
+
+    demos = {
+        'read': {
+            'title': 'File Reading Demo',
+            'html': '''
+                <div class="thinking-bubble">
+                    <strong>Claude's thought process:</strong><br>
+                    "I need to read a file. I'll use the Read tool to access the file contents."
+                </div>
+                <div class="terminal">
+                    <div class="terminal-line command" style="animation-delay: 0.1s;">$ Read tool: /home/user/research-dashboard/README.md</div>
+                    <div class="terminal-line info" style="animation-delay: 0.3s;">Reading file contents...</div>
+                    <div class="terminal-line success" style="animation-delay: 0.5s;">✓ File read successfully (247 lines)</div>
+                </div>
+                <div class="code-block" data-lang="output" style="margin-top: 15px;">
+# Research Dashboard
+
+A powerful dashboard for managing research tasks and Notion integration.
+
+## Features
+- Real-time Notion sync
+- Smart URL capture
+- File management
+- Task tracking
+
+<span style="color: #64748b;">... and 243 more lines</span>
+                </div>
+                <p style="margin-top: 15px; opacity: 0.9;">
+                    <strong>What just happened?</strong> Claude used the Read tool to access file contents.
+                    This works with any file type - code, markdown, JSON, images, PDFs, and more!
+                </p>
+                <div class="tool-badge">Read Tool</div>
+            '''
+        },
+        'write': {
+            'title': 'File Writing Demo',
+            'html': '''
+                <div class="thinking-bubble">
+                    <strong>Claude's thought process:</strong><br>
+                    "I need to create a new file. I'll use the Write tool to create it with the specified content."
+                </div>
+                <div class="terminal">
+                    <div class="terminal-line command" style="animation-delay: 0.1s;">$ Write tool: /tmp/demo_example.py</div>
+                    <div class="terminal-line info" style="animation-delay: 0.3s;">Creating new file...</div>
+                    <div class="terminal-line success" style="animation-delay: 0.5s;">✓ File created successfully</div>
+                </div>
+                <div class="code-block" data-lang="python">
+def hello_claude():
+    """Example function created by Claude Code"""
+    return "Hello from Claude Code! 🚀"
+
+if __name__ == "__main__":
+    print(hello_claude())
+                </div>
+                <p style="margin-top: 15px; opacity: 0.9;">
+                    <strong>What just happened?</strong> Claude used the Write tool to create a new file.
+                    Claude prefers editing existing files but can create new ones when needed!
+                </p>
+                <div class="tool-badge">Write Tool</div>
+            '''
+        },
+        'edit': {
+            'title': 'File Editing Demo',
+            'html': '''
+                <div class="thinking-bubble">
+                    <strong>Claude's thought process:</strong><br>
+                    "I need to update this function. I'll use the Edit tool to make precise string replacements."
+                </div>
+                <div class="terminal">
+                    <div class="terminal-line command" style="animation-delay: 0.1s;">$ Edit tool: Replacing old code with new code</div>
+                    <div class="terminal-line info" style="animation-delay: 0.3s;">Finding exact match...</div>
+                    <div class="terminal-line success" style="animation-delay: 0.5s;">✓ 1 replacement made successfully</div>
+                </div>
+                <div class="code-block" data-lang="diff">
+<span style="color: #ef4444;">- def calculate_total(items):</span>
+<span style="color: #ef4444;">-     return sum(items)</span>
+
+<span style="color: #10b981;">+ def calculate_total(items):</span>
+<span style="color: #10b981;">+     """Calculate total with validation"""</span>
+<span style="color: #10b981;">+     if not items:</span>
+<span style="color: #10b981;">+         return 0</span>
+<span style="color: #10b981;">+     return sum(item for item in items if item > 0)</span>
+                </div>
+                <p style="margin-top: 15px; opacity: 0.9;">
+                    <strong>What just happened?</strong> Claude used the Edit tool for precise string replacement.
+                    This is Claude's preferred method - editing existing files rather than rewriting them!
+                </p>
+                <div class="tool-badge">Edit Tool</div>
+            '''
+        },
+        'search': {
+            'title': 'Code Search Demo',
+            'html': '''
+                <div class="thinking-bubble">
+                    <strong>Claude's thought process:</strong><br>
+                    "I need to find all Flask routes. I'll use Grep to search for @app.route patterns."
+                </div>
+                <div class="terminal">
+                    <div class="terminal-line command" style="animation-delay: 0.1s;">$ Grep pattern: "@app.route" in *.py files</div>
+                    <div class="terminal-line info" style="animation-delay: 0.3s;">Searching codebase...</div>
+                    <div class="terminal-line success" style="animation-delay: 0.5s;">✓ Found 12 matches in 1 file</div>
+                </div>
+                <div class="code-block" data-lang="results">
+enhanced_dashboard.py:161: @app.route('/')
+enhanced_dashboard.py:166: @app.route('/playground')
+enhanced_dashboard.py:171: @app.route('/api/capture-url', methods=['POST'])
+enhanced_dashboard.py:250: @app.route('/api/bookmarklet')
+enhanced_dashboard.py:317: @app.route('/quick-capture')
+enhanced_dashboard.py:413: @app.route('/api/stats')
+enhanced_dashboard.py:423: @app.route('/api/activity')
+enhanced_dashboard.py:480: @app.route('/api/capture', methods=['POST'])
+enhanced_dashboard.py:556: @app.route('/health')
+<span style="color: #64748b;">... and 3 more matches</span>
+                </div>
+                <p style="margin-top: 15px; opacity: 0.9;">
+                    <strong>What just happened?</strong> Claude used the Grep tool (powered by ripgrep) to search code.
+                    Supports regex, file filtering, and can search entire codebases instantly!
+                </p>
+                <div class="tool-badge">Grep Tool</div>
+                <div class="tool-badge">Glob Tool</div>
+            '''
+        },
+        'git-status': {
+            'title': 'Git Status Demo',
+            'html': '''
+                <div class="thinking-bubble">
+                    <strong>Claude's thought process:</strong><br>
+                    "I need to check the current git state. I'll use bash to run git status."
+                </div>
+                <div class="terminal">
+                    <div class="terminal-line command" style="animation-delay: 0.1s;">$ git status</div>
+                    <div class="terminal-line info" style="animation-delay: 0.3s;">On branch claude/iphone-app-integration-011CUMhjurpUUiAJeKMFmRQU</div>
+                    <div class="terminal-line success" style="animation-delay: 0.5s;">Changes not staged for commit:</div>
+                    <div class="terminal-line warning" style="animation-delay: 0.7s;">  modified:   enhanced_dashboard.py</div>
+                    <div class="terminal-line success" style="animation-delay: 0.9s;">Untracked files:</div>
+                    <div class="terminal-line warning" style="animation-delay: 1.1s;">  claude_playground.html</div>
+                </div>
+                <p style="margin-top: 15px; opacity: 0.9;">
+                    <strong>What just happened?</strong> Claude used the Bash tool to check git status.
+                    Claude can run any git command and understands repository state!
+                </p>
+                <div class="tool-badge">Bash Tool</div>
+                <div class="tool-badge">Git Integration</div>
+            '''
+        },
+        'git-commit': {
+            'title': 'Smart Commit Process',
+            'html': '''
+                <div class="thinking-bubble">
+                    <strong>Claude's thought process:</strong><br>
+                    "I need to commit changes. First, I'll check status, review diffs, then create a meaningful commit message."
+                </div>
+                <div class="terminal">
+                    <div class="terminal-line command" style="animation-delay: 0.1s;">$ git status</div>
+                    <div class="terminal-line info" style="animation-delay: 0.3s;">Modified: enhanced_dashboard.py, claude_playground.html</div>
+                    <div class="terminal-line command" style="animation-delay: 0.5s;">$ git diff</div>
+                    <div class="terminal-line info" style="animation-delay: 0.7s;">Reviewing changes...</div>
+                    <div class="terminal-line command" style="animation-delay: 0.9s;">$ git add .</div>
+                    <div class="terminal-line success" style="animation-delay: 1.1s;">$ git commit -m "Add interactive Claude Code playground...</div>
+                    <div class="terminal-line success" style="animation-delay: 1.3s;">✓ Commit created successfully</div>
+                </div>
+                <div class="code-block" data-lang="commit message">
+Add interactive Claude Code playground for learning
+
+Created an engaging, mobile-friendly playground that demonstrates
+Claude Code's capabilities through interactive examples.
+
+Features:
+- File operations demos (Read, Write, Edit)
+- Code search and navigation
+- Git operations walkthrough
+- Task planning visualization
+- Multi-tool orchestration examples
+
+🤖 Generated with Claude Code
+Co-Authored-By: Claude &lt;noreply@anthropic.com&gt;
+                </div>
+                <p style="margin-top: 15px; opacity: 0.9;">
+                    <strong>What just happened?</strong> Claude analyzed changes, created a meaningful commit message,
+                    and properly attributed the work. Claude follows git best practices automatically!
+                </p>
+                <div class="tool-badge">Bash Tool</div>
+                <div class="tool-badge">Git Workflow</div>
+            '''
+        },
+        'git-branch': {
+            'title': 'Branch Information',
+            'html': '''
+                <div class="terminal">
+                    <div class="terminal-line command" style="animation-delay: 0.1s;">$ git branch --show-current</div>
+                    <div class="terminal-line success" style="animation-delay: 0.3s;">claude/iphone-app-integration-011CUMhjurpUUiAJeKMFmRQU</div>
+                    <div class="terminal-line command" style="animation-delay: 0.5s;">$ git log --oneline -5</div>
+                    <div class="terminal-line info" style="animation-delay: 0.7s;">94c0442 Initial dashboard deployment - secure version</div>
+                </div>
+                <p style="margin-top: 15px; opacity: 0.9;">
+                    <strong>Current Branch:</strong> claude/iphone-app-integration-011CUMhjurpUUiAJeKMFmRQU<br>
+                    Claude is working on the iPhone app integration feature branch!
+                </p>
+                <div class="tool-badge">Bash Tool</div>
+            '''
+        },
+        'task-plan': {
+            'title': 'Task Planning Demo',
+            'html': '''
+                <div class="thinking-bubble">
+                    <strong>Claude's thought process:</strong><br>
+                    "This is a complex task. I'll break it down into smaller, manageable steps using the TodoWrite tool."
+                </div>
+                <div class="terminal">
+                    <div class="terminal-line command" style="animation-delay: 0.1s;">$ TodoWrite: Creating task list</div>
+                    <div class="terminal-line success" style="animation-delay: 0.3s;">✓ Task list created with 5 items</div>
+                </div>
+                <div style="margin-top: 20px;">
+                    <div style="background: rgba(59, 130, 246, 0.1); padding: 15px; border-radius: 10px; margin: 10px 0; border-left: 4px solid #3b82f6;">
+                        <strong>✓ COMPLETED</strong><br>
+                        Create interactive Claude Code playground HTML page
+                    </div>
+                    <div style="background: rgba(139, 92, 246, 0.1); padding: 15px; border-radius: 10px; margin: 10px 0; border-left: 4px solid #8b5cf6;">
+                        <strong>⏳ IN PROGRESS</strong><br>
+                        Add Flask routes for Claude Code demo endpoints
+                    </div>
+                    <div style="background: rgba(100, 116, 139, 0.1); padding: 15px; border-radius: 10px; margin: 10px 0; border-left: 4px solid #64748b;">
+                        <strong>○ PENDING</strong><br>
+                        Create interactive examples showing Claude Code capabilities
+                    </div>
+                    <div style="background: rgba(100, 116, 139, 0.1); padding: 15px; border-radius: 10px; margin: 10px 0; border-left: 4px solid #64748b;">
+                        <strong>○ PENDING</strong><br>
+                        Test on mobile-responsive design
+                    </div>
+                    <div style="background: rgba(100, 116, 139, 0.1); padding: 15px; border-radius: 10px; margin: 10px 0; border-left: 4px solid #64748b;">
+                        <strong>○ PENDING</strong><br>
+                        Commit and push changes
+                    </div>
+                </div>
+                <p style="margin-top: 15px; opacity: 0.9;">
+                    <strong>What just happened?</strong> Claude used the TodoWrite tool to break down a complex task.
+                    Tasks are tracked in real-time, showing exactly what's completed, in progress, and pending!
+                </p>
+                <div class="tool-badge">TodoWrite Tool</div>
+                <div class="tool-badge">Task Management</div>
+            '''
+        },
+        'analyze': {
+            'title': 'Code Analysis Demo',
+            'html': '''
+                <div class="thinking-bubble">
+                    <strong>Claude's thought process:</strong><br>
+                    "I need to understand this codebase. I'll use the Explore agent to analyze the structure,
+                    find patterns, and understand how everything connects."
+                </div>
+                <div class="terminal">
+                    <div class="terminal-line command" style="animation-delay: 0.1s;">$ Task tool: Launching Explore agent</div>
+                    <div class="terminal-line info" style="animation-delay: 0.3s;">Analyzing codebase structure...</div>
+                    <div class="terminal-line info" style="animation-delay: 0.5s;">Searching for patterns...</div>
+                    <div class="terminal-line info" style="animation-delay: 0.7s;">Understanding dependencies...</div>
+                    <div class="terminal-line success" style="animation-delay: 0.9s;">✓ Analysis complete</div>
+                </div>
+                <div class="file-tree">
+                    <div class="file-tree-item">📁 research-dashboard/</div>
+                    <div class="file-tree-item" style="padding-left: 20px;">├── 🐍 enhanced_dashboard.py (583 lines)</div>
+                    <div class="file-tree-item" style="padding-left: 20px;">├── 🌐 enhanced_capture_dashboard.html</div>
+                    <div class="file-tree-item" style="padding-left: 20px;">├── 🎮 claude_playground.html</div>
+                    <div class="file-tree-item" style="padding-left: 20px;">├── 📋 requirements.txt</div>
+                    <div class="file-tree-item" style="padding-left: 20px;">└── 📖 README.md</div>
+                </div>
+                <div class="code-block" data-lang="analysis">
+<strong>Technologies:</strong> Flask, Python, Notion API, BeautifulSoup
+<strong>Architecture:</strong> Web dashboard with REST API
+<strong>Key Features:</strong>
+  - Notion integration for task management
+  - Smart URL capture and categorization
+  - Real-time statistics
+  - Bookmarklet for quick capture
+
+<strong>API Endpoints:</strong> 12 routes identified
+<strong>Deployment:</strong> Railway.app with Procfile
+                </div>
+                <p style="margin-top: 15px; opacity: 0.9;">
+                    <strong>What just happened?</strong> Claude used the Explore agent to deeply analyze the codebase.
+                    This goes beyond simple search - it understands architecture, patterns, and how code works together!
+                </p>
+                <div class="tool-badge">Task Tool</div>
+                <div class="tool-badge">Explore Agent</div>
+            '''
+        },
+        'multi-tool': {
+            'title': 'Multi-Tool Orchestration',
+            'html': '''
+                <div class="thinking-bubble">
+                    <strong>Claude's thought process:</strong><br>
+                    "I can run multiple independent tools in parallel for maximum efficiency.
+                    Let me demonstrate by running several operations at once."
+                </div>
+                <div class="terminal">
+                    <div class="terminal-line command" style="animation-delay: 0.1s;">⚡ Parallel execution started:</div>
+                    <div class="terminal-line info" style="animation-delay: 0.2s;">  [1] Bash: git status</div>
+                    <div class="terminal-line info" style="animation-delay: 0.3s;">  [2] Grep: Searching for "app.route"</div>
+                    <div class="terminal-line info" style="animation-delay: 0.4s;">  [3] Read: requirements.txt</div>
+                    <div class="terminal-line success" style="animation-delay: 0.8s;">✓ [3] File read complete (5 lines)</div>
+                    <div class="terminal-line success" style="animation-delay: 0.9s;">✓ [2] Found 12 matches</div>
+                    <div class="terminal-line success" style="animation-delay: 1.0s;">✓ [1] Git status retrieved</div>
+                    <div class="terminal-line success" style="animation-delay: 1.2s;">🎯 All parallel operations completed in 0.8s</div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 100%;">100% Complete</div>
+                </div>
+                <p style="margin-top: 15px; opacity: 0.9;">
+                    <strong>What just happened?</strong> Claude executed 3 independent tools in parallel!
+                    When operations don't depend on each other, Claude runs them simultaneously for maximum speed.
+                    This is one of Claude Code's most powerful features!
+                </p>
+                <div class="tool-badge">Bash</div>
+                <div class="tool-badge">Grep</div>
+                <div class="tool-badge">Read</div>
+                <div class="tool-badge">Parallel Execution</div>
+            '''
+        }
+    }
+
+    demo_data = demos.get(demo_type)
+    if not demo_data:
+        return jsonify({
+            'success': False,
+            'error': f'Unknown demo type: {demo_type}'
+        })
+
+    return jsonify({
+        'success': True,
+        'html': demo_data['html'],
+        'title': demo_data.get('title', 'Demo')
     })
 
 if __name__ == '__main__':
